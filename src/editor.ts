@@ -6,23 +6,35 @@ const editor = document.getElementById(EDITOR_ID);
 
 if (editor) {
     let content = '';
+
+    const updateEditableContent = (() => {
+        editor.innerHTML = '<b>' + content + '</b>';
+    });
+
+
     editor.oninput = (ev) => {
         const target = ev.target;
         if (target) {
 
-            const data = ev.data
-            if (data) {
+            // https://w3c.github.io/input-events/#interface-InputEvent-Attributes            
 
-                // simple example of rendering data
+            switch (ev.inputType) {
+                case "deleteContentBackward":
+                    if (content.length) 
+                        content = content.slice(0, content.length - 1);
 
-                content += data;
+                    updateEditableContent();
+                    break;
 
-                editor.innerHTML = '<b>' + content + '</b>';
-            }
-            else {
-                // let's examine how does event look like when we are erasing, etc.
+                case "insertText":
+                    const data = ev.data;
+                    if (data) 
+                        content += data;
 
-                console.log(ev);
+                    updateEditableContent();
+                    break;
+                default:
+                    console.log(ev);
             }
         }
         
